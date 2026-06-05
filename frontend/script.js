@@ -4,6 +4,7 @@ let activeQuizKey = '';
 let currentUsername = '';
 let answered = false;
 let currentOrderIndices = [];
+const api_endpoint = "https://chill-quiz-app.onrender.com";
 
 // Kiểm tra trạng thái Đăng nhập khi mở trang
 function checkAuth() {
@@ -43,7 +44,7 @@ function logout() {
 
 // Load menu các file quiz
 async function loadMenu() {
-	const res = await fetch('/api/quizzes');
+	const res = await fetch(api_endpoint + '/api/quizzes');
 	const files = await res.json();
 	const container = document.getElementById('quiz-list');
 	container.innerHTML = '';
@@ -83,7 +84,7 @@ function shuffleArray(array) {
 // Bắt đầu làm Quiz (Xử lý Hoán vị cố định theo từng User)
 async function startQuiz(quizName) {
 	activeQuizKey = quizName;
-	let url = `/api/quizzes/${encodeURIComponent(quizName)}`;
+	let url = api_endpoint + `/api/quizzes/${encodeURIComponent(quizName)}`;
 	
 	document.getElementById('quiz-list').innerHTML = '<div class="loading loading-dots loading-md mx-auto"></div>';
 	
@@ -98,7 +99,7 @@ async function startQuiz(quizName) {
 		}
 
 		const progressRes = await fetch(
-			`/api/progress/load?username=${encodeURIComponent(currentUsername)}&quiz_key=${encodeURIComponent(activeQuizKey)}`
+			api_endpoint + `/api/progress/load?username=${encodeURIComponent(currentUsername)}&quiz_key=${encodeURIComponent(activeQuizKey)}`
 		);
 
 		let saved = null;
@@ -151,7 +152,7 @@ async function renderQuestion() {
 		alert("🎉 Bạn đã hoàn thành toàn bộ hoán vị của bộ câu hỏi này!");
 
 		await fetch(
-			`/api/progress?username=${encodeURIComponent(currentUsername)}&quiz_key=${encodeURIComponent(activeQuizKey)}`,
+			api_endpoint + `/api/progress?username=${encodeURIComponent(currentUsername)}&quiz_key=${encodeURIComponent(activeQuizKey)}`,
 			{
 				method: "DELETE"
 			}
@@ -230,7 +231,7 @@ function selectAnswer(selectedBtn, chosenText, correctText) {
 }
 
 async function saveProgress() {
-	const res = await fetch("/api/progress/save", {
+	const res = await fetch(api_endpoint + "/api/progress/save", {
 		method: "POST",
 		headers: {
 			"Content-Type": "application/json"
